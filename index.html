@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess the Airport – Guess the Airport from Its Runway Layout</title>
+<meta name="description" content="Free airport quiz: see an airport's runway layout with runway designators and guess which airport it is in 20 seconds. Around 300 of the world's biggest airports.">
+<link rel="canonical" href="https://airports.disco.games/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="disco.games">
+<meta property="og:title" content="Guess the Airport – Guess the Airport from Its Runway Layout">
+<meta property="og:description" content="See an airport's runways and guess which one it is in 20 seconds. Build streaks and climb the leaderboard.">
+<meta property="og:url" content="https://airports.disco.games/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/disco-mark.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Guess the Airport","url":"https://airports.disco.games/","description":"Free browser quiz: guess the airport from its runway layout before the 20-second timer runs out.","genre":["Trivia","Geography","Quiz"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"disco.games","url":"https://www.disco.games/"}}
+</script>
+<link rel="preload" href="/assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+  /* Self-hosted fonts (SIL Open Font License, see /assets/fonts/LICENSE-*.txt) */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/inter-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/inter-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/source-serif-4-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/source-serif-4-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/source-serif-4-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+  /* =====================================================================
+     disco.games design tokens (Figma: "Disco" → Foundations / Components)
+     ===================================================================== */
+  :root {
+    /* Brand & surfaces */
+    --color-bg-brand: #187363;
+    --color-bg-brand-hover: #135E51;
+    --color-bg-brand-subtle: #EAF4F1;
+    --color-bg-infobox-header: #CFE6DF;
+    --color-bg-canvas: #F6F7F8;
+    --color-bg-surface: #FFFFFF;
+    --color-bg-subtle: #FBFBFC;
+    --color-bg-muted: #EAECF0;
+    --color-bg-inverse: #202122;
+    /* Text */
+    --color-text-primary: #202122;
+    --color-text-secondary: #54595D;
+    --color-text-tertiary: #72777D;
+    --color-text-disabled: #A2A9B1;
+    --color-text-brand: #135E51;
+    --color-text-link: #3366CC;
+    --color-text-success: #0F4A40;
+    --color-text-danger: #A82F2F;
+    --color-text-streak: #8F5B05;
+    --color-text-inverse: #FFFFFF;
+    /* Borders */
+    --color-border-subtle: #EAECF0;
+    --color-border-default: #C8CCD1;
+    --color-border-strong: #A2A9B1;
+    --color-border-focus: #187363;
+    --color-border-success: #3F9580;
+    --color-border-danger: #C93C3C;
+    /* Feedback, streak & rank */
+    --color-bg-success: #EAF4F1;
+    --color-bg-danger: #FDEDEC;
+    --color-bg-streak: #FFF6E5;
+    --color-icon-streak: #E39B1B;
+    --color-timer-track: #EAECF0;
+    --color-timer-fill: #187363;
+    --color-timer-warning: #E39B1B;
+    --color-timer-critical: #C93C3C;
+    --color-medal-gold: #D4A72C;
+    --color-medal-silver: #A7B0BA;
+    --color-medal-bronze: #C27A45;
+    /* Spacing (4px grid) */
+    --space-2: 2px; --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px;
+    --space-20: 20px; --space-24: 24px; --space-32: 32px; --space-40: 40px; --space-48: 48px;
+    /* Radius */
+    --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-full: 999px;
+    /* Elevation */
+    --elevation-1: 0 1px 2px 0 rgba(32,33,34,0.06);
+    --elevation-2: 0 1px 2px 0 rgba(32,33,34,0.06), 0 6px 16px -4px rgba(32,33,34,0.08);
+    --elevation-3: 0 2px 4px 0 rgba(32,33,34,0.06), 0 16px 40px -8px rgba(32,33,34,0.18);
+    --focus-ring: 0 0 0 3px rgba(24,115,99,0.25);
+    /* Type */
+    --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    /* Legacy aliases (sections not yet redesigned use these) */
+    --border: var(--color-border-default);
+    --link: var(--color-bg-brand);
+    --bg: var(--color-bg-canvas);
+    --card: var(--color-bg-surface);
+    --text: var(--color-text-primary);
+    --correct: var(--color-bg-brand);
+    --wrong: var(--color-border-danger);
+    --track: var(--color-bg-muted);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-bg-canvas);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font-family: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---- Buttons (.btn, .btn--primary, .btn--secondary, .btn--ghost, .btn--sm) ---- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+    height: 40px; padding: 0 var(--space-16); border-radius: var(--radius-md);
+    font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap;
+    border: 1px solid transparent; cursor: pointer; background: transparent; color: var(--color-text-primary);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .btn--primary { background: var(--color-bg-brand); color: var(--color-text-inverse); }
+  .btn--primary:hover:not(:disabled) { background: var(--color-bg-brand-hover); }
+  .btn--primary:disabled { background: var(--color-bg-muted); color: var(--color-text-disabled); cursor: default; }
+  .btn--secondary { background: var(--color-bg-surface); border-color: var(--color-border-default); color: var(--color-text-primary); }
+  .btn--secondary:hover:not(:disabled) { background: var(--color-bg-subtle); border-color: var(--color-border-strong); }
+  .btn--secondary:disabled { border-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
+  .btn--ghost { color: var(--color-text-brand); }
+  .btn--ghost:hover:not(:disabled) { background: var(--color-bg-brand-subtle); }
+  .btn--ghost:disabled { color: var(--color-text-disabled); cursor: default; }
+  .btn--sm { height: 32px; padding: 0 var(--space-12); gap: var(--space-4); font-size: 13px; line-height: 16px; }
+  .btn--sm svg { width: 16px; height: 16px; }
+
+  /* ---- Top bar (shared disco.games chrome) ---- */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-16);
+    height: 56px; padding: 0 var(--space-24);
+    background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .top-bar__left { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+  .top-bar__brand { display: flex; align-items: center; gap: var(--space-12); min-width: 0; text-decoration: none; color: inherit; }
+  .top-bar__mark { width: 24px; height: 24px; flex-shrink: 0; display: block; }
+  .top-bar__network { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+  .top-bar__divider { width: 1px; height: 20px; background: var(--color-border-default); flex-shrink: 0; }
+  .top-bar__title { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; white-space: nowrap; }
+  .top-bar__account { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+  .top-bar__status { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); text-align: right; }
+  .top-bar__user { display: none; align-items: center; gap: var(--space-8); }
+  .user-bar.signed-in .top-bar__user { display: inline-flex; }
+  .user-bar.signed-in .auth-btn { display: none; }
+  .top-bar__name { display: inline-flex; align-items: center; gap: var(--space-8); font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; max-width: 220px; min-width: 0; }
+  .top-bar__name span { overflow: hidden; text-overflow: ellipsis; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: var(--radius-full); flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-bg-brand-subtle); color: var(--color-text-brand);
+    font-size: 12px; line-height: 16px; font-weight: 500;
+  }
+  .view-profile-btn { display: none; }
+  .user-bar.signed-in .view-profile-btn { display: inline-flex; }
+  .btn-google { padding-left: 10px; gap: var(--space-8); }
+  .btn-google img { width: 16px; height: 16px; display: block; }
+
+  /* ---- Page layout ---- */
+  .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: var(--space-24) var(--space-16) var(--space-40); }
+  .layout { display: flex; flex-direction: column; gap: var(--space-24); }
+  .main { flex: 1; min-width: 0; max-width: 560px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+  @media (min-width: 1100px) {
+    .wrap { padding-left: var(--space-24); padding-right: var(--space-24); }
+    .layout { flex-direction: row; align-items: flex-start; }
+    .sidebar { width: 300px; flex-shrink: 0; }
+    .leaderboard-panel { width: 280px; flex-shrink: 0; }
+    .main { margin: 0; }
+  }
+  @media (max-width: 1099px) {
+    .main { order: -1; }
+  }
+  @media (max-width: 640px) {
+    .kbd { display: none; }
+    .career-table th:first-child, .career-table td:first-child { padding-left: var(--space-12); width: 96px; }
+    .career-table th:last-child, .career-table td:last-child { padding-right: var(--space-12); width: 96px; }
+    .infobox__section, .infobox__footnote { padding-left: var(--space-12); padding-right: var(--space-12); }
+    .top-bar { padding: 0 var(--space-16); }
+    .top-bar__network, .top-bar__divider, .top-bar__status, .top-bar__name { display: none; }
+    .top-bar__account { gap: var(--space-8); }
+    .top-bar__title { font-size: 18px; }
+  }
+
+  /* ---- Timer ---- */
+  .timer { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); }
+  .timer__icon { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+  .timer-track { flex: 1; min-width: 0; height: 6px; background: var(--color-timer-track); border-radius: var(--radius-full); overflow: hidden; }
+  .timer-fill { height: 100%; width: 100%; background: var(--color-timer-fill); border-radius: var(--radius-full); transition: width 0.1s linear, background-color 0.3s ease; }
+  .timer__secs { width: 28px; text-align: right; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .timer.is-warning .timer-fill { background: var(--color-timer-warning); }
+  .timer.is-warning .timer__secs { color: var(--color-text-streak); }
+  .timer.is-critical .timer-fill { background: var(--color-timer-critical); }
+  .timer.is-critical .timer__secs { color: var(--color-text-danger); }
+
+  /* ---- Career infobox ---- */
+  .infobox {
+    background: var(--color-bg-surface); border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg); box-shadow: var(--elevation-2); overflow: hidden;
+  }
+  .infobox__title { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: var(--space-24) var(--space-20) var(--space-20); }
+  .infobox__eyebrow { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-text-tertiary); }
+  .infobox__redacted { display: flex; gap: 10px; }
+  .infobox__redacted span { display: block; height: 22px; border-radius: var(--radius-sm); background: var(--color-bg-inverse); }
+  .infobox__redacted span:first-child { width: 112px; }
+  .infobox__redacted span:last-child { width: 148px; }
+  .infobox__name { display: none; margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.3px; text-align: center; }
+  .infobox.is-revealed .infobox__redacted { display: none; }
+  .infobox.is-revealed .infobox__name { display: block; }
+  .infobox__section { background: var(--color-bg-infobox-header); padding: var(--space-8) var(--space-20); text-align: center; font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; }
+  .career-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .career-table th, .career-table td { padding: var(--space-8) 0; text-align: left; vertical-align: middle; }
+  .career-table th:first-child, .career-table td:first-child { padding-left: var(--space-20); width: 112px; }
+  .career-table th:last-child, .career-table td:last-child { padding-right: var(--space-20); width: 130px; text-align: right; }
+  .career-table thead th {
+    background: var(--color-bg-subtle); border-bottom: 1px solid var(--color-border-default);
+    font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.2px; color: var(--color-text-tertiary);
+  }
+  .career-table tbody td { border-bottom: 1px solid var(--color-border-subtle); font-size: 14px; line-height: 20px; }
+  .career-table tbody tr:last-child td { border-bottom: none; }
+  .career-table td.years { font-weight: 500; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .career-table td.team { color: var(--color-text-link); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: var(--space-16); }
+  .career-table td.apps { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .career-table tfoot td {
+    background: var(--color-bg-subtle); border-top: 1px solid var(--color-border-subtle);
+    font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .infobox__footnote { margin: 0; padding: var(--space-12) var(--space-20) var(--space-16); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); }
+
+  /* ---- Guess input + Next ---- */
+  .guess-form { display: flex; align-items: center; gap: var(--space-12); margin-top: var(--space-20); }
+  .guess-wrap { position: relative; flex: 1; min-width: 0; }
+  .guess-field {
+    display: flex; align-items: center; gap: var(--space-12); height: 52px;
+    padding: 0 var(--space-12) 0 var(--space-16); border-radius: var(--radius-md);
+    background: var(--color-bg-surface); border: 1.5px solid var(--color-border-default);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .guess-field:focus-within { border: 2px solid var(--color-border-focus); box-shadow: var(--focus-ring); padding-left: 15.5px; padding-right: 11.5px; }
+  .guess-field__icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--color-text-secondary); }
+  .guess-field input {
+    flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; padding: 0;
+    font-size: 17px; line-height: 24px; font-weight: 500; color: var(--color-text-primary);
+  }
+  .guess-field input::placeholder { color: var(--color-text-tertiary); opacity: 1; }
+  .kbd {
+    flex-shrink: 0; padding: var(--space-2) var(--space-8); border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle); border: 1px solid var(--color-border-default);
+    font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-secondary); white-space: nowrap;
+  }
+  .guess-field__state { display: none; width: 30px; height: 30px; flex-shrink: 0; }
+  .guess-field.is-correct { background: var(--color-bg-success); border: 1.5px solid var(--color-border-success); box-shadow: none; }
+  .guess-field.is-correct input { color: var(--color-text-success); }
+  .guess-field.is-incorrect { background: var(--color-bg-danger); border: 1.5px solid var(--color-border-danger); box-shadow: none; }
+  .guess-field.is-incorrect input { color: var(--color-text-danger); }
+  .guess-field.is-correct .kbd, .guess-field.is-incorrect .kbd { display: none; }
+  .guess-field.is-correct .guess-field__state--correct, .guess-field.is-incorrect .guess-field__state--incorrect { display: block; }
+  .guess-field.is-locked:not(.is-correct):not(.is-incorrect) { background: var(--color-bg-muted); border-color: var(--color-border-subtle); }
+  .guess-field.is-locked:not(.is-correct):not(.is-incorrect) input { color: var(--color-text-disabled); }
+
+  /* ---- Autocomplete ---- */
+  .autocomplete-list {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20;
+    display: none; flex-direction: column; gap: var(--space-2); padding: var(--space-4);
+    background: var(--color-bg-surface); border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md); box-shadow: var(--elevation-2);
+    max-height: 258px; overflow-y: auto;
+  }
+  .autocomplete-list.open { display: flex; }
+  .autocomplete-item {
+    display: flex; align-items: center; gap: var(--space-12); min-height: 40px; flex-shrink: 0;
+    padding: 0 var(--space-12); border-radius: var(--radius-sm); cursor: pointer;
+    font-size: 15px; line-height: 22px; color: var(--color-text-primary);
+  }
+  .autocomplete-item__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .autocomplete-item svg { display: none; width: 16px; height: 16px; flex-shrink: 0; color: var(--color-text-brand); }
+  .autocomplete-item:hover, .autocomplete-item.highlighted { background: var(--color-bg-brand-subtle); }
+  .autocomplete-item.highlighted { font-weight: 600; }
+  .autocomplete-item.highlighted svg { display: block; }
+
+  /* ---- Feedback ---- */
+  .feedback-slot { min-height: 58px; margin-top: var(--space-12); }
+  .feedback {
+    display: none; align-items: center; gap: var(--space-12);
+    padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12);
+    border-radius: var(--radius-md); border: 1px solid transparent;
+  }
+  .feedback.correct, .feedback.wrong { display: flex; }
+  .feedback.correct { background: var(--color-bg-success); border-color: var(--color-border-success); }
+  .feedback.wrong { background: var(--color-bg-danger); border-color: var(--color-border-danger); }
+  .feedback__icon { width: 32px; height: 32px; flex-shrink: 0; display: block; }
+  .feedback__text { display: flex; flex-direction: column; min-width: 0; }
+  .feedback__title { font-size: 15px; line-height: 22px; font-weight: 600; }
+  .feedback.correct .feedback__title { color: var(--color-text-success); }
+  .feedback.wrong .feedback__title { color: var(--color-text-danger); }
+  .feedback__sub { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-secondary); }
+
+  /* ---- Game controls row (Easy Mode + free player) ---- */
+  .easy-mode-row { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-8); font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .easy-mode-toggle { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+  .easy-mode-toggle input { opacity: 0; width: 0; height: 0; }
+  .easy-mode-slider { position: absolute; cursor: pointer; inset: 0; background: var(--color-border-default); border-radius: var(--radius-full); transition: background 0.15s ease; }
+  .easy-mode-slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 2px; bottom: 2px; background: #fff; border-radius: 50%; box-shadow: var(--elevation-1); transition: transform 0.15s ease; }
+  .easy-mode-toggle input:checked + .easy-mode-slider { background: var(--color-bg-brand); }
+  .easy-mode-toggle input:checked + .easy-mode-slider::before { transform: translateX(16px); }
+  .easy-mode-toggle input:focus-visible + .easy-mode-slider { box-shadow: var(--focus-ring); }
+  .easy-mode-label { font-weight: 600; color: var(--color-text-primary); }
+  .free-player-btn { margin-left: auto; display: none; }
+  .free-player-btn.visible { display: inline-flex; }
+  .turnstile-box { display: flex; justify-content: center; margin-top: var(--space-12); }
+  .turnstile-box:empty { display: none; }
+
+  .done-banner { text-align: center; padding: var(--space-48) var(--space-20); background: var(--color-bg-surface); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); box-shadow: var(--elevation-2); }
+  .done-banner h2 { margin: 0 0 var(--space-8); font-family: var(--font-display); font-size: 28px; line-height: 36px; font-weight: 600; }
+  .done-banner p { margin: 0; color: var(--color-text-secondary); }
+  .loading-banner { text-align: center; padding: 60px 20px; color: var(--color-text-tertiary); }
+
+  /* ---- Shared atoms ---- */
+  .overline { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--color-text-tertiary); }
+  .flag { width: 20px; height: 14px; flex-shrink: 0; display: block; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px var(--color-border-subtle); background: var(--color-bg-muted) center / cover no-repeat; }
+  .checkbox {
+    width: 16px; height: 16px; flex-shrink: 0; border-radius: var(--radius-sm);
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-bg-surface); border: 1.5px solid var(--color-border-strong);
+  }
+  .checkbox svg { width: 12px; height: 12px; display: none; }
+  .checkbox.is-checked, .checkbox.is-mixed { background: var(--color-bg-brand); border-color: var(--color-bg-brand); }
+  .checkbox.is-checked svg.checkbox__check { display: block; }
+  .checkbox.is-mixed svg.checkbox__mixed { display: block; }
+
+  /* ---- League filter ---- */
+  .sidebar { display: flex; flex-direction: column; gap: var(--space-12); }
+  .sidebar-title { padding: 0 var(--space-12); }
+  .league-filter-wrap { position: relative; display: flex; flex-direction: column; gap: var(--space-12); }
+  .league-list { display: flex; flex-direction: column; gap: var(--space-4); max-height: 520px; overflow-y: auto; }
+  .league-list::-webkit-scrollbar { width: 6px; }
+  .league-list::-webkit-scrollbar-thumb { background: var(--color-border-default); border-radius: 3px; }
+  .league-item { display: flex; flex-direction: column; border-radius: var(--radius-md); }
+  .league-item.is-expanded { background: var(--color-bg-subtle); }
+  .league-head { display: flex; flex-direction: column; gap: var(--space-8); padding: 10px var(--space-12); }
+  .league-row { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; user-select: none; }
+  .league-row-name { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-primary); }
+  .league-row-progress { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .league-arrow {
+    width: 24px; height: 24px; margin: -4px -4px -4px 0; padding: 4px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: var(--radius-sm); cursor: pointer; color: var(--color-text-secondary);
+  }
+  .league-arrow svg { width: 16px; height: 16px; transition: transform 0.15s ease; }
+  .league-arrow.open svg { transform: rotate(90deg); }
+  .league-arrow:hover { background: var(--color-bg-muted); }
+  .league-arrow:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .league-meter { height: 2px; background: var(--color-timer-track); border-radius: var(--radius-full); overflow: hidden; }
+  .league-meter div { height: 100%; background: var(--color-border-strong); border-radius: var(--radius-full); }
+  .league-item.is-selected .league-meter div { background: var(--color-bg-brand); }
+  .league-clubs { display: none; flex-direction: column; padding-bottom: var(--space-8); }
+  .league-clubs.open { display: flex; }
+  .club-box {
+    display: flex; align-items: center; gap: var(--space-8); padding: 6px var(--space-12) 6px var(--space-32);
+    font-size: 13px; line-height: 18px; color: var(--color-text-secondary); cursor: pointer; user-select: none;
+  }
+  .club-box:hover { background: var(--color-bg-muted); }
+  .club-box.selected { color: var(--color-text-primary); }
+  .club-box__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .club-box__count { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+  .filter-hint { padding: 0 var(--space-12); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); }
+  .reset-btn { align-self: flex-start; margin-left: var(--space-12); }
+  .league-filter-overlay {
+    position: absolute; inset: 0; background: rgba(246,247,248,0.88);
+    display: none; align-items: center; justify-content: center; text-align: center;
+    font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-secondary); border-radius: var(--radius-md); padding: 20px; z-index: 10;
+  }
+  .league-filter-overlay.visible { display: flex; }
+
+  /* ---- Streak ---- */
+  .leaderboard-panel { display: flex; flex-direction: column; gap: var(--space-20); }
+  .streak-panel { display: flex; flex-direction: column; gap: var(--space-12); }
+  .streak-counter { display: flex; flex-direction: column; gap: var(--space-4); }
+  .streak-counter__value { display: flex; align-items: center; gap: var(--space-8); }
+  .streak-counter__value img { width: 32px; height: 32px; display: block; transition: opacity 0.2s ease; }
+  .streak-counter__value img.is-dim { opacity: 0.35; }
+  .streak-counter__value strong { font-family: var(--font-display); font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+  .streak-badges { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+  .streak-badge {
+    display: inline-flex; align-items: center; gap: var(--space-4); padding: 3px var(--space-12) 3px 5px;
+    border-radius: var(--radius-full); border: 1px solid var(--color-icon-streak); background: var(--color-bg-streak);
+    font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-streak); font-variant-numeric: tabular-nums;
+  }
+  .streak-badge img { width: 22px; height: 22px; display: block; }
+  .streak-badge.is-locked { background: var(--color-bg-muted); border-color: var(--color-bg-muted); color: var(--color-text-disabled); }
+  .streak-badge.is-locked img { opacity: 0.35; }
+
+  /* ---- Daily rewards ---- */
+  .daily-rewards { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-8); }
+  .daily-rewards__icon { width: 26px; height: 26px; display: block; flex-shrink: 0; }
+  .daily-rewards__days { display: flex; gap: var(--space-4); }
+  .daily-rewards__days span { width: 14px; height: 6px; border-radius: var(--radius-full); background: var(--color-border-default); }
+  .daily-rewards__days span.is-on { background: var(--color-icon-streak); }
+  .reward-row { font-size: 13px; line-height: 18px; color: var(--color-text-secondary); white-space: nowrap; }
+  .free-player-btn { display: none; }
+  .free-player-btn.visible { display: inline-flex; }
+  .free-player-btn svg { width: 17px; height: 16px; }
+
+  /* ---- Player difficulty ---- */
+  .fun-fact { display: none; background: var(--color-bg-subtle); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); }
+  .fun-fact.visible { display: flex; }
+  .difficulty__cell { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); }
+  .difficulty__cell + .difficulty__cell { border-left: 1px solid var(--color-border-subtle); }
+  .difficulty__name { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-link); overflow-wrap: anywhere; }
+  .difficulty__meta { font-size: 12px; line-height: 16px; font-weight: 500; }
+  .difficulty__meta--easy { color: var(--color-text-success); }
+  .difficulty__meta--hard { color: var(--color-text-danger); }
+
+  /* ---- Leaderboard ---- */
+  .lb-section { display: flex; flex-direction: column; gap: var(--space-8); }
+  .lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
+  .lb-title { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+  .lb-total { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+  .lb-controls { display: flex; flex-direction: column; gap: var(--space-8); }
+  .lb-select {
+    height: 36px; padding: 0 32px 0 var(--space-12); appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-bg-surface) no-repeat right 10px center / 16px 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%2354595D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    font-size: 13px; line-height: 18px; color: var(--color-text-primary); cursor: pointer;
+  }
+  .lb-select:focus-visible { outline: none; border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
+  .lb-select:disabled { color: var(--color-text-disabled); background-color: var(--color-bg-muted); cursor: default; }
+  .lb-list { display: flex; flex-direction: column; }
+  .lb-row { display: flex; align-items: center; gap: var(--space-8); padding: 6px var(--space-12) 6px var(--space-8); border-radius: var(--radius-md); font-size: 13px; line-height: 18px; }
+  .lb-row.lb-you { background: var(--color-bg-brand-subtle); }
+  .lb-rank {
+    position: relative; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius-full);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums;
+  }
+  .lb-rank img { position: absolute; left: 0; top: -2px; width: 28px; height: 28px; }
+  .lb-rank--medal span { position: relative; padding-top: 6px; color: #3D2B0D; }
+  .lb-rank--you { background: var(--color-bg-brand); color: var(--color-text-inverse); }
+  .lb-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-4); }
+  .lb-name-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); text-decoration: none; cursor: pointer; }
+  .lb-name-link:hover { text-decoration: underline; }
+  .lb-row.lb-you .lb-name-link { font-weight: 600; }
+  .lb-badge { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+  .lb-score { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lb-row.lb-you .lb-score { color: var(--color-text-brand); }
+  .lb-divider { text-align: center; color: var(--color-text-disabled); font-size: 12px; line-height: 12px; margin: 2px 0; }
+
+  /* ---- Modals (profile + mini profile) ---- */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(32, 33, 34, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: var(--space-20); }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--color-bg-surface); border-radius: var(--radius-lg); width: 100%; max-width: 440px;
+    max-height: 88vh; overflow-y: auto; position: relative; box-shadow: var(--elevation-3);
+  }
+  .modal-close {
+    position: absolute; top: var(--space-12); right: var(--space-12); width: 32px; height: 32px; padding: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer;
+  }
+  .modal-close svg { width: 20px; height: 20px; }
+  .modal-close:hover { background: var(--color-bg-muted); color: var(--color-text-primary); }
+  .modal-close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .avatar--m { width: 40px; height: 40px; font-size: 15px; line-height: 20px; font-weight: 600; }
+  .avatar--l { width: 64px; height: 64px; font-size: 22px; line-height: 28px; font-weight: 600; }
+  .profile-header { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-24) var(--space-24) var(--space-20); border-bottom: 1px solid var(--color-border-subtle); }
+  .profile-header > div:last-child { min-width: 0; }
+  .profile-name { display: flex; align-items: center; gap: var(--space-8); font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; }
+  .profile-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-email { font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-section { padding: var(--space-20) var(--space-24); border-bottom: 1px solid var(--color-border-subtle); }
+  .profile-section-title { margin-bottom: var(--space-12); }
+  .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
+  .profile-stat { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); min-width: 0; }
+  .profile-stat + .profile-stat { border-left: 1px solid var(--color-border-subtle); }
+  .profile-stat strong { display: flex; align-items: center; gap: var(--space-4); font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .profile-stat strong img { width: 20px; height: 20px; }
+  .profile-stat .overline { white-space: nowrap; }
+  .profile-league-list { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-16); }
+  .league-progress { display: flex; flex-direction: column; gap: 6px; }
+  .league-progress__row { display: flex; align-items: center; gap: var(--space-8); font-size: 13px; line-height: 18px; }
+  .league-progress__name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .league-progress__count { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .league-progress .league-meter div { background: var(--color-bg-brand); }
+  .profile-setting-row { display: flex; flex-direction: column; gap: var(--space-8); }
+  .profile-setting-row label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-secondary); }
+  .profile-input-row { display: flex; gap: var(--space-8); }
+  .text-input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 var(--space-12);
+    border: 1.5px solid var(--color-border-default); border-radius: var(--radius-md); outline: none;
+    font-size: 14px; line-height: 20px; color: var(--color-text-primary); background: var(--color-bg-surface);
+  }
+  .text-input:focus { border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
+  .profile-save-msg { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-brand); min-height: 16px; }
+  .profile-footer { padding: var(--space-20) var(--space-24) var(--space-24); display: flex; flex-direction: column; align-items: stretch; }
+  .profile-signout-btn { width: 100%; }
+  .profile-delete-link { align-self: center; margin-top: var(--space-12); background: none; border: none; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 500; text-decoration: underline; padding: 4px; cursor: pointer; }
+  .profile-delete-link:hover { color: var(--color-text-danger); }
+  .profile-delete-confirm { display: none; margin-top: var(--space-12); padding: var(--space-12); border: 1px solid var(--color-border-danger); border-radius: var(--radius-md); background: var(--color-bg-danger); font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .profile-delete-confirm.open { display: block; }
+  .profile-delete-confirm p { margin: 0 0 var(--space-8); }
+  .profile-delete-confirm label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--color-text-primary); }
+  .profile-delete-confirm .text-input { width: 100%; }
+  .profile-delete-confirm .text-input:focus { border-color: var(--color-border-danger); box-shadow: 0 0 0 3px rgba(201,60,60,0.2); }
+  .profile-delete-actions { display: flex; gap: var(--space-8); margin-top: var(--space-12); }
+  .profile-delete-actions .btn { flex: 1; }
+  .btn--danger { background: var(--color-border-danger); color: var(--color-text-inverse); }
+  .btn--danger:hover:not(:disabled) { background: var(--color-text-danger); }
+  .btn--danger:disabled { background: var(--color-bg-muted); color: var(--color-text-disabled); cursor: default; }
+
+  .mini-profile-overlay { position: fixed; inset: 0; background: rgba(32,33,34,0.4); display: none; align-items: center; justify-content: center; z-index: 1000; padding: var(--space-20); }
+  .mini-profile-overlay.open { display: flex; }
+  .mini-profile { background: var(--color-bg-surface); border-radius: var(--radius-lg); width: 100%; max-width: 320px; padding: var(--space-20); position: relative; box-shadow: var(--elevation-3); }
+  .mini-profile-close { top: var(--space-8); right: var(--space-8); }
+  .mini-profile-header { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); padding-right: var(--space-32); }
+  .mini-profile-name { display: flex; align-items: center; gap: var(--space-8); min-width: 0; font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 600; }
+  .mini-profile-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini-profile-leagues { display: flex; flex-direction: column; gap: var(--space-12); }
+  .mini-profile-leagues .overline { margin-bottom: -4px; }
+  .mini-profile-empty { font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); }
+
+  /* ---- Mobile: collapsible league filter ---- */
+  .sidebar-toggle { display: none; }
+  @media (max-width: 1099px) {
+    .sidebar-toggle { display: inline-flex; align-self: flex-start; }
+    .sidebar .sidebar-title { display: none; }
+    .sidebar.is-collapsed .league-filter-wrap { display: none; }
+    .league-list { max-height: none; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding-top: var(--space-16); }
+    .layout { gap: var(--space-20); }
+    .guess-form { gap: var(--space-8); }
+    .guess-form .btn--primary { padding: 0 var(--space-12); }
+    .daily-rewards { gap: var(--space-8); }
+    .free-player-btn { margin-left: 0; }
+    .lb-select { height: 40px; }
+    .club-box { padding-top: 10px; padding-bottom: 10px; }
+    .league-head { padding-top: 12px; padding-bottom: 12px; }
+    .profile-header, .profile-section, .profile-footer { padding-left: var(--space-20); padding-right: var(--space-20); }
+    .profile-stat strong { font-size: 18px; }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal { max-width: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 92vh; }
+  }
+
+  .site-footer { margin-top: var(--space-32); text-align: center; font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .site-footer a { color: var(--color-text-secondary); }
+
+  /* =================== LAYOUT v2 (Figma screens) =================== */
+  .wrap { max-width: 1280px; }
+  .layout { gap: var(--space-20); }
+  .card { background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: 14px; box-shadow: var(--elevation-1); }
+  .main { gap: var(--space-16); }
+  .main > #gameArea > * + * { margin-top: var(--space-16); }
+  .card-head { display: flex; align-items: center; gap: var(--space-12); }
+  .card-head__icon { width: 32px; height: 32px; flex-shrink: 0; }
+  .card-head__stack { display: flex; flex-direction: column; min-width: 0; }
+  .card-head__title { margin: 0; flex: 1; font-size: 16px; line-height: 22px; font-weight: 600; }
+  .card-sub { margin: var(--space-8) 0 0; font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); }
+  .link-btn { margin-left: auto; padding: 4px 0; background: none; border: none; cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-text-brand); }
+  .link-btn:hover { text-decoration: underline; }
+  .meter { height: 4px; background: var(--color-timer-track); border-radius: var(--radius-full); overflow: hidden; }
+  .meter > div { height: 100%; background: var(--color-bg-brand); border-radius: var(--radius-full); }
+  .meter--thick { height: 6px; }
+
+  /* Left card */
+  .sidebar.card { padding: var(--space-20); gap: 0; }
+  .easy-box { display: flex; align-items: center; gap: var(--space-12); margin: var(--space-16) 0 var(--space-12); padding: var(--space-12); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-subtle); cursor: pointer; }
+  .easy-box__icon { width: 24px; height: 24px; flex-shrink: 0; }
+  .easy-box__text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .easy-box__text strong { font-size: 13px; line-height: 18px; font-weight: 600; }
+  .easy-box__text span { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .league-list { gap: var(--space-4); }
+  .league-head { padding: 10px 8px; }
+  .league-item.is-expanded { background: var(--color-bg-subtle); }
+  .league-meter { height: 3px; }
+  .league-item .league-meter div { background: var(--color-bg-brand); }
+  .club-box { padding: 6px 8px 6px var(--space-32); }
+  .club-more { margin: 2px 0 var(--space-8) var(--space-32); padding: 0; background: none; border: none; cursor: pointer; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--color-text-link); text-align: left; }
+  .club-more:hover { text-decoration: underline; }
+  .filter-hint { padding: 0 8px; }
+  .filter-hint:empty { display: none; }
+  .reset-btn { margin-left: auto; align-self: auto; }
+  .overall { margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--color-border-subtle); display: flex; flex-direction: column; gap: var(--space-8); }
+  .overall__row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .overall__row strong { color: var(--color-text-primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Streak card */
+  .streak-card { display: flex; align-items: center; gap: var(--space-20); padding: var(--space-16) var(--space-20); }
+  .streak-card__now { display: flex; align-items: center; gap: var(--space-12); padding-right: var(--space-20); border-right: 1px solid var(--color-border-subtle); }
+  .streak-card__tile, .reward-card__tile { width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; }
+  .streak-card__tile { background: var(--color-bg-streak); }
+  .reward-card__tile { background: var(--color-bg-brand-subtle); }
+  .streak-card__tile img, .reward-card__tile img { width: 28px; height: 28px; }
+  .streak-card__value { display: flex; align-items: baseline; gap: var(--space-8); }
+  .streak-card__value strong { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .streak-card__value span { font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .streak-card__badges { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .streak-card__hint { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-streak); }
+  .streak-card__best { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .streak-card__best-value { display: flex; align-items: center; gap: 6px; }
+  .streak-card__best-value img { width: 20px; height: 20px; }
+  .streak-card__best-value strong { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .streak-badges { gap: 6px; flex-wrap: nowrap; }
+  .streak-badge { padding: 2px 10px 2px 4px; font-size: 12px; }
+  .streak-badge img { width: 20px; height: 20px; }
+
+  /* Infobox tweaks */
+  .infobox { border-radius: 14px; }
+  .infobox__title { padding: var(--space-24) var(--space-20) var(--space-16); gap: 6px; min-height: 64px; }
+  .infobox__name { font-size: 32px; line-height: 40px; }
+  .infobox__title { padding: var(--space-20) var(--space-20) var(--space-16); min-height: 0; }
+  .infobox__heading { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 32px; font-weight: 600; text-align: center; }
+  .infobox__eyebrow { display: none; }
+  .infobox.is-revealed .infobox__eyebrow { display: block; }
+  .infobox.is-revealed .infobox__heading { display: none; }
+  .infobox__section { height: 6px; padding: 0; }
+
+  /* Play card */
+  .play-card { padding: var(--space-20); }
+  .play-card .timer { margin-bottom: var(--space-16); }
+  .guess-form { margin-top: 0; gap: var(--space-12); align-items: stretch; }
+  .btn--tall { height: 52px; padding: 0 var(--space-20); font-size: 15px; }
+  .play-hint { margin: var(--space-12) 0 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); }
+  .play-card.has-feedback .play-hint { display: none; }
+  .play-card .feedback { margin-top: var(--space-12); }
+  .feedback-slot { display: none; }
+
+  /* Reward card */
+  .reward-card { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16) var(--space-20); }
+  .reward-card__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .reward-card__main strong { font-size: 15px; line-height: 20px; font-weight: 600; }
+  .reward-card__days { display: flex; align-items: center; gap: var(--space-12); }
+  .reward-card__days .daily-rewards__days span { width: 18px; }
+  .reward-row { font-size: 13px; color: var(--color-text-secondary); }
+  .reward-card__tickets { display: flex; align-items: center; gap: var(--space-8); }
+  .reward-card__tickets img { width: 30px; height: 30px; }
+  .reward-card__tickets div { display: flex; flex-direction: column; }
+  .reward-card__tickets strong { font-size: 15px; line-height: 20px; font-weight: 600; }
+  .reward-card__tickets span { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .free-player-btn, .free-player-btn.visible { display: inline-flex; margin-left: 0; }
+
+  /* Right column */
+  .leaderboard-panel { gap: var(--space-16); }
+  .lb-card { padding: var(--space-20) var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+  .lb-card .card-head { padding: 0 var(--space-4); }
+  .lb-filters { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); flex-wrap: wrap; }
+  .lb-filters .lb-select {
+    height: auto; padding: 0 16px 0 0; border: none; background-color: transparent; border-radius: var(--radius-xs);
+    background-position: right 0 center; background-size: 14px 14px;
+    font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); max-width: 140px; text-overflow: ellipsis; field-sizing: content;
+  }
+  .lb-filters .lb-select:hover:not(:disabled) { color: var(--color-text-primary); }
+  .lb-filters .lb-select:disabled { background-image: none; background-color: transparent; padding-right: 0; color: var(--color-text-tertiary); cursor: default; }
+  .lb-filters .lb-select:focus-visible { box-shadow: var(--focus-ring); }
+  .lb-list { gap: 2px; }
+  .lb-row { padding: 8px var(--space-8); }
+  .lb-total { padding: 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .lb-head { display: none; }
+  .cta-card { display: none; padding: var(--space-20); border: none; color: var(--color-text-inverse); background: linear-gradient(135deg, #187363 0%, #0B3830 100%); }
+  .cta-card.visible { display: block; }
+  .cta-card__top { display: flex; gap: var(--space-12); align-items: flex-start; margin-bottom: var(--space-16); }
+  .cta-card__top img { width: 44px; height: 44px; flex-shrink: 0; }
+  .cta-card__top div { display: flex; flex-direction: column; gap: 2px; }
+  .cta-card__top strong { font-size: 16px; line-height: 22px; font-weight: 600; }
+  .cta-card__top span { font-size: 13px; line-height: 18px; color: rgba(255,255,255,0.8); }
+  .cta-card__btn { width: 100%; background: var(--color-bg-surface); color: var(--color-text-primary); border-color: var(--color-bg-surface); }
+  .cta-card__btn:hover { background: var(--color-bg-subtle); }
+  .fun-fact { border-radius: 14px; background: var(--color-bg-surface); box-shadow: var(--elevation-1); }
+
+  /* Profile modal v2 */
+  .profile-modal { max-width: 460px; }
+  .profile-header { position: relative; align-items: center; padding: var(--space-24); border-bottom: none; background: linear-gradient(180deg, var(--color-bg-infobox-header) 0%, var(--color-bg-surface) 100%); }
+  .profile-header__text { flex: 1; min-width: 0; }
+  .profile-name { font-size: 28px; line-height: 36px; }
+  .profile-email { font-size: 13px; color: var(--color-text-secondary); }
+  .avatar--ring { width: 64px; height: 64px; background: var(--color-bg-surface); border: 2px solid var(--color-border-success); color: var(--color-text-brand); font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+  .modal-close--boxed { position: static; align-self: flex-start; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); box-shadow: var(--elevation-1); }
+  .profile-section { border-bottom: 1px solid var(--color-border-subtle); }
+  .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); border: none; background: none; }
+  .profile-stat { border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-subtle); padding: var(--space-12); gap: 2px; }
+  .profile-stat + .profile-stat { border-left: 1px solid var(--color-border-subtle); }
+  .profile-stat img { width: 28px; height: 28px; margin-bottom: 4px; }
+  .profile-stat strong { font-size: 28px; line-height: 34px; }
+  .profile-stat span { font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .profile-stat small { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .collection { margin-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); }
+  .collection__row { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .collection__row strong { color: var(--color-text-brand); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .field-hint { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); }
+  .profile-footer { gap: var(--space-12); }
+  .profile-signout-btn { width: auto; align-self: flex-start; }
+  .danger-box { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-danger); border-radius: var(--radius-md); background: var(--color-bg-danger); }
+  .danger-box div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .danger-box strong { font-size: 14px; line-height: 20px; color: var(--color-text-danger); font-weight: 600; }
+  .danger-box span { font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+  .btn--danger-outline { background: var(--color-bg-surface); border-color: var(--color-border-danger); color: var(--color-text-danger); }
+  .btn--danger-outline:hover { background: var(--color-bg-danger); }
+  .profile-delete-link { display: none; }
+
+  /* Delete dialog (re-uses #profileDeleteConfirm .open) */
+  .delete-dialog { z-index: 1100; margin: 0; padding: var(--space-20); border: none; border-radius: 0; background: rgba(32,33,34,0.5); display: none; }
+  .delete-dialog.open { display: flex; }
+  .delete-modal { max-width: 440px; padding: var(--space-24); display: flex; flex-direction: column; }
+  .delete-modal > img { width: 44px; height: 44px; margin-bottom: var(--space-12); }
+  .delete-modal h2 { margin: 0 0 var(--space-8); font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; }
+  .delete-modal p { margin: 0 0 var(--space-16); font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+  .delete-modal label { font-size: 13px; line-height: 18px; font-weight: 600; margin-bottom: 6px; }
+  .delete-modal .text-input:focus { border-color: var(--color-border-danger); box-shadow: 0 0 0 3px rgba(201,60,60,0.2); }
+  .delete-modal .profile-delete-actions { justify-content: flex-end; }
+  .delete-modal .profile-delete-actions .btn { flex: 0 0 auto; }
+
+  /* Mini profile v2 */
+  .mini-profile { max-width: 340px; padding: var(--space-16); }
+  .mini-profile-header { padding-right: 0; margin-bottom: var(--space-12); align-items: flex-start; }
+  .mini-profile-id { flex: 1; min-width: 0; }
+  .mini-profile-name { font-family: var(--font-ui); font-size: 15px; line-height: 20px; }
+  .mini-profile-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--color-text-secondary); margin-top: 2px; }
+  .mini-profile-medal { width: 32px; height: 32px; }
+  .mini-profile-close { top: var(--space-8); right: var(--space-8); width: 28px; height: 28px; padding: 4px; }
+  .mini-profile-header { padding-right: 32px; }
+  .profile-league-list[hidden] { display: none; }
+  .delete-modal > * { flex-shrink: 0; }
+  .delete-modal .text-input { width: 100%; height: 40px; }
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+  .mini-stat { display: flex; align-items: center; gap: var(--space-8); padding: 10px; border-radius: var(--radius-md); background: var(--color-bg-subtle); min-width: 0; }
+  .mini-stat img { width: 24px; height: 24px; flex-shrink: 0; }
+  .mini-stat div { display: flex; flex-direction: column; min-width: 0; }
+  .mini-stat span { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); white-space: nowrap; }
+  .mini-stat strong { font-size: 14px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Desktop widths */
+  @media (min-width: 1100px) {
+    .sidebar { width: 300px; }
+    .leaderboard-panel { width: 290px; }
+    .main { max-width: 600px; }
+    .sidebar-toggle { display: none !important; }
+  }
+  /* Tablet / mobile */
+  @media (max-width: 1099px) {
+    .main { order: -1; max-width: 640px; }
+    .sidebar, .leaderboard-panel { max-width: 640px; width: 100%; margin: 0 auto; }
+    .sidebar.is-collapsed .league-filter-wrap { display: none; }
+    .sidebar-toggle { margin-bottom: var(--space-8); }
+  }
+  @media (max-width: 640px) {
+    .streak-card { flex-wrap: wrap; gap: var(--space-12); padding: var(--space-16); }
+    .streak-card__now { border-right: none; padding-right: 0; flex: 1; }
+    .streak-card__badges { order: 3; flex-basis: 100%; }
+    .streak-badges { flex-wrap: wrap; }
+    .reward-card { flex-wrap: wrap; padding: var(--space-16); }
+    .reward-card__main { flex-basis: calc(100% - 60px); }
+    .free-player-btn { margin-left: auto; }
+    .play-card { padding: var(--space-16); }
+    .btn--tall { padding: 0 var(--space-12); }
+    .profile-stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .profile-stat strong { font-size: 22px; line-height: 28px; }
+    .danger-box { flex-direction: column; align-items: flex-start; }
+    .delete-dialog { align-items: flex-end; padding: 0; }
+    .delete-modal { border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-width: none; }
+  }
+
+</style>
+<style>
+  /* ---- Airport game ---- */
+  .runway-card { background: var(--color-bg-surface); border: 1px solid var(--color-border-default); border-radius: 14px; box-shadow: var(--elevation-2); overflow: hidden; }
+  .runway-card .infobox__title { padding: var(--space-20) var(--space-20) var(--space-12); }
+  .runway-card__sub { margin: 4px 0 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); display: none; }
+  .runway-card.is-revealed .runway-card__sub { display: block; }
+  .runway-card__img { display: block; width: 100%; max-width: 440px; aspect-ratio: 1 / 1; margin: 0 auto; }
+  .runway-card__foot { display: flex; justify-content: space-between; gap: var(--space-12); margin: 0; padding: var(--space-12) var(--space-20) var(--space-16); border-top: 1px solid var(--color-border-subtle); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-tertiary); }
+  .runway-card__north { display: inline-flex; align-items: center; gap: 4px; }
+  .runway-card .infobox__eyebrow, .runway-card .infobox__name { display: none; }
+  .runway-card.is-revealed .infobox__eyebrow, .runway-card.is-revealed .infobox__name { display: block; }
+  .runway-card.is-revealed .infobox__heading { display: none; }
+  .continent-row { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; user-select: none; }
+  .continent-row .league-row-name { flex: 1; }
+  .sidebar .card-sub { margin-bottom: var(--space-12); }
+</style>
+</head>
+<body>
+<header class="top-bar user-bar" id="userBar">
+  <div class="top-bar__left">
+    <a class="top-bar__brand" href="https://www.disco.games" aria-label="disco.games – more games">
+      <img class="top-bar__mark" src="/assets/disco-mark.svg" width="24" height="24" alt="">
+      <span class="top-bar__network">disco.games</span>
+    </a>
+    <span class="top-bar__divider" aria-hidden="true"></span>
+    <h1 class="top-bar__title">Guess the Airport</h1>
+  </div>
+  <div class="top-bar__account">
+    <span class="top-bar__status" id="userStatusText">Playing as guest — progress won't be saved</span>
+    <span class="top-bar__user"><span class="avatar" id="userAvatar"></span><span class="top-bar__name" id="userName"></span></span>
+    <button type="button" class="btn btn--ghost btn--sm view-profile-btn" id="viewProfileBtn">View profile <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 9.99999C11.841 9.99999 13.3334 8.50761 13.3334 6.66666C13.3334 4.82571 11.841 3.33333 10 3.33333C8.15907 3.33333 6.66669 4.82571 6.66669 6.66666C6.66669 8.50761 8.15907 9.99999 10 9.99999Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.6666 17.5C16.6666 15.7319 15.9643 14.0362 14.714 12.7859C13.4638 11.5357 11.7681 10.8333 9.99998 10.8333C8.23187 10.8333 6.53618 11.5357 5.28593 12.7859C4.03569 14.0362 3.33331 15.7319 3.33331 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="btn btn--secondary btn--sm btn-google auth-btn" id="authBtn"><img src="/assets/google.svg" width="16" height="16" alt="">Sign in with Google</button>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <!-- ===== LEFT: continents ===== -->
+  <aside class="sidebar card is-collapsed" id="sidebar">
+    <div class="card-head">
+      <img class="card-head__icon" src="/assets/shield-3d.svg" width="32" height="32" alt="">
+      <h2 class="card-head__title">Continents</h2>
+      <button type="button" class="link-btn reset-btn" id="resetFilterBtn">Reset</button>
+    </div>
+    <p class="card-sub">Let's focus on airports in…</p>
+    <button type="button" class="btn btn--secondary btn--sm sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="leagueFilterWrap"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M18.3333 2.5H1.66667L8.33334 10.3833V15.8333L11.6667 17.5V10.3833L18.3333 2.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sidebarToggleLabel">Show continents</span></button>
+    <div class="league-filter-wrap" id="leagueFilterWrap">
+      <div class="league-list" id="continentList"></div>
+    </div>
+    <div class="overall">
+      <div class="overall__row"><span>Overall progress</span><strong id="overallProgress">0 / 0</strong></div>
+      <div class="meter meter--thick" aria-hidden="true"><div id="overallMeter" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- ===== MIDDLE: game ===== -->
+  <main class="main">
+    <section class="card streak-card">
+      <div class="streak-card__now">
+        <span class="streak-card__tile"><img src="/assets/flame-3d.svg" width="28" height="28" alt=""></span>
+        <div>
+          <span class="overline">Current streak</span>
+          <div class="streak-card__value"><strong id="streak">0</strong><span>in a row</span></div>
+        </div>
+      </div>
+      <div class="streak-card__badges">
+        <div class="streak-badges" id="streakBadges"></div>
+        <span class="streak-card__hint" id="streakHint"></span>
+      </div>
+      <div class="streak-card__best">
+        <span class="overline">Personal best</span>
+        <div class="streak-card__best-value"><img src="/assets/trophy-3d.svg" width="20" height="20" alt=""><strong id="personalBest">0</strong></div>
+      </div>
+    </section>
+
+    <div id="loadingBanner" class="card loading-banner">Loading airports…</div>
+
+    <div id="gameArea" style="display:none;">
+      <article class="runway-card" id="runwayCard">
+        <div class="infobox__title">
+          <span class="infobox__eyebrow" id="cardEyebrow"></span>
+          <p class="infobox__name" id="cardName"></p>
+          <p class="runway-card__sub" id="cardSub"></p>
+          <h2 class="infobox__heading" id="cardHeading">Which airport is this?</h2>
+        </div>
+        <img class="runway-card__img" id="runwayImg" alt="Runway layout of the mystery airport" width="400" height="400">
+        <p class="runway-card__foot"><span class="runway-card__north">↑ North is up · to scale</span><span>Data: OurAirports</span></p>
+      </article>
+
+      <section class="card play-card">
+        <div class="timer" id="timerRow">
+          <img class="timer__icon" src="/assets/stopwatch-3d.svg" width="20" height="20" alt="">
+          <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
+          <span class="timer__secs" id="timerSecs">20s</span>
+        </div>
+        <form id="guessForm" class="guess-form" autocomplete="off">
+          <div class="guess-wrap">
+            <div class="guess-field" id="guessField">
+              <svg class="guess-field__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9.16667 15C12.3883 15 15 12.3883 15 9.16666C15 5.945 12.3883 3.33333 9.16667 3.33333C5.94501 3.33333 3.33334 5.945 3.33334 9.16666C3.33334 12.3883 5.94501 15 9.16667 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.6667 16.6667L13.75 13.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <input type="text" id="guessInput" placeholder="Airport, city or code…" autocomplete="off" aria-label="Which airport is this?" />
+              <span class="kbd" aria-hidden="true">Enter ↵</span>
+              <img class="guess-field__state guess-field__state--correct" src="/assets/check-3d.svg" width="30" height="30" alt="Correct">
+              <img class="guess-field__state guess-field__state--incorrect" src="/assets/cross-3d.svg" width="30" height="30" alt="Incorrect">
+            </div>
+            <div class="autocomplete-list" id="autocompleteList"></div>
+          </div>
+          <button type="submit" class="btn btn--primary btn--tall"><span id="nextBtnLabel">Next</span> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 10H15.8333" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 4.16667L15.8333 10L10 15.8333" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+        <p class="play-hint">Guess before the bar runs out · press Enter to submit</p>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="turnstile-box" id="turnstileBox"></div>
+      </section>
+    </div>
+
+    <div class="done-banner" id="doneBanner" style="display:none;">
+      <h2>All done! 🎉</h2>
+      <p>You've found every airport in the current selection.</p>
+    </div>
+  </main>
+
+  <!-- ===== RIGHT: leaderboard ===== -->
+  <aside class="leaderboard-panel">
+    <section class="card lb-card">
+      <div class="card-head">
+        <img class="card-head__icon" src="/assets/trophy-3d.svg" width="32" height="32" alt="">
+        <div class="card-head__stack">
+          <h2 class="card-head__title">Leaderboard</h2>
+          <div class="lb-filters"><select id="lbContinentSelect" class="lb-select" aria-label="Continent"></select></div>
+        </div>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+      <div id="lbYou"></div>
+      <div class="lb-total" id="lbTotal"></div>
+    </section>
+    <section class="card cta-card" id="ctaCard">
+      <div class="cta-card__top">
+        <img src="/assets/crown-3d.svg" width="44" height="44" alt="">
+        <div><strong>Get on the board</strong><span>Sign in to save your streak and climb the ranks.</span></div>
+      </div>
+      <button type="button" class="btn btn-google cta-card__btn" id="ctaSignInBtn"><img src="/assets/google.svg" width="16" height="16" alt="">Sign in with Google</button>
+    </section>
+  </aside>
+</div>
+<div class="site-footer"><a href="https://guessthecareer.disco.games/privacy.html">Privacy policy</a> · <a href="https://guessthecareer.disco.games/terms.html">Terms</a> · <a href="mailto:info@disco.games">Contact</a> · Airport data: <a href="https://ourairports.com/data/">OurAirports</a> (public domain)</div>
+</div>
+
+<!-- ---- PROFILE ---- -->
+<div class="modal-overlay" id="profileModalOverlay">
+  <div class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileName">
+    <div class="profile-header">
+      <div class="avatar avatar--ring" id="profileAvatar">?</div>
+      <div class="profile-header__text">
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-email" id="profileEmail">—</div>
+      </div>
+      <button type="button" class="modal-close modal-close--boxed" id="profileModalClose" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="profile-section">
+      <div class="profile-section-title overline">Statistics</div>
+      <div class="profile-stats">
+        <div class="profile-stat"><img src="/assets/ball-3d.svg" width="28" height="28" alt=""><strong id="profileFound">0</strong><span>Airports found</span><small id="profileFoundOf">of 0</small></div>
+        <div class="profile-stat"><img src="/assets/flame-3d.svg" width="28" height="28" alt=""><strong id="profileLongest">0</strong><span>Longest streak</span><small>in a row</small></div>
+        <div class="profile-stat"><img src="/assets/trophy-3d.svg" width="28" height="28" alt=""><strong id="profileRank">—</strong><span>Leaderboard rank</span><small>worldwide</small></div>
+      </div>
+      <div class="collection">
+        <div class="collection__row"><span>Collection</span><strong id="profileCollection">0%</strong></div>
+        <div class="meter meter--thick" aria-hidden="true"><div id="profileCollectionMeter" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-section-title overline">Settings</div>
+      <div class="profile-setting-row">
+        <label for="profileUsernameInput">Display name (shown on all disco.games leaderboards)</label>
+        <div class="profile-input-row">
+          <input type="text" class="text-input" id="profileUsernameInput" maxlength="40" />
+          <button type="button" class="btn btn--primary" id="profileSaveNameBtn">Save</button>
+        </div>
+        <div class="field-hint">Up to 40 characters. Visible to everyone.</div>
+        <div class="profile-save-msg" id="profileSaveMsg"></div>
+      </div>
+    </div>
+    <div class="profile-footer">
+      <button type="button" class="btn btn--ghost profile-signout-btn" id="profileSignOutBtn">Sign out <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 17.5H4.16667C3.72464 17.5 3.30072 17.3244 2.98816 17.0118C2.67559 16.6993 2.5 16.2754 2.5 15.8333V4.16667C2.5 3.72464 2.67559 3.30072 2.98816 2.98816C3.30072 2.67559 3.72464 2.5 4.16667 2.5H7.5M13.3333 14.1667L17.5 10M17.5 10L13.3333 5.83333M17.5 10H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="danger-box">
+        <div><strong>Delete account</strong><span>Deletes your disco.games account and progress in all games.</span></div>
+        <button type="button" class="btn btn--danger-outline btn--sm" id="profileDeleteBtn">Delete…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay delete-dialog" id="deleteDialog">
+  <div class="modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <img src="/assets/cross-3d.svg" width="44" height="44" alt="">
+    <h2 id="deleteTitle">Delete your account?</h2>
+    <p>This permanently deletes your disco.games account, your progress in all games and your leaderboard entries. It cannot be undone.</p>
+    <label for="deleteInput">Type DELETE to confirm</label>
+    <input type="text" class="text-input" id="deleteInput" autocomplete="off" />
+    <div class="profile-delete-actions">
+      <button type="button" class="btn btn--secondary" id="deleteCancel">Cancel</button>
+      <button type="button" class="btn btn--danger" id="deleteConfirm" disabled>Delete my account</button>
+    </div>
+    <div class="profile-save-msg" id="deleteMsg" style="color: var(--color-text-danger);"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://hnsldcynysirhrwahaif.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhuc2xkY3lueXNpcmhyd2FoYWlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyMTk0MjAsImV4cCI6MjEwNDc5NTQyMH0.SZcaNDF9th-CX9R7M6QNF8OOSAQ36yLiHZNAkv6marI';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const TURNSTILE_SITE_KEY = '0x4AAAAAAFTRxTJSaZjCXcow';
+const ROUND_SECONDS = 20; // keep in sync with c_round_seconds in ap_submit_guess
+const STREAK_TIERS = [
+  { n: 3, icon: '/assets/ball-3d.svg', name: 'ball' },
+  { n: 5, icon: '/assets/flame-3d.svg', name: 'flame' },
+  { n: 7, icon: '/assets/star-3d.svg', name: 'star' },
+  { n: 10, icon: '/assets/crown-3d.svg', name: 'crown' }
+];
+const MEDALS = { 1: '/assets/medal-gold-3d.svg', 2: '/assets/medal-silver-3d.svg', 3: '/assets/medal-bronze-3d.svg' };
+
+// ---- state
+let CONTINENTS = {};
+let airports = [];          // [{id, continent}] – no names in the browser
+let allNames = [];          // [{name, norm}] for autocomplete
+let completed = new Set();
+let selected = new Set();   // continent codes; empty = all
+let pool = [], current = null, timer = null, resultTimer = null;
+let streak = 0, longest = 0, locked = false, roundReady = Promise.resolve();
+let currentUser = null, currentUsername = null, currentCountryCode = null;
+let activeSuggestionIndex = -1, linkConflict = false, isBootstrappingGuest = false, guestBootstrap = null;
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  userBar: $('userBar'), status: $('userStatusText'), avatar: $('userAvatar'), name: $('userName'),
+  authBtn: $('authBtn'), viewProfileBtn: $('viewProfileBtn'), cta: $('ctaCard'), ctaBtn: $('ctaSignInBtn'),
+  sidebar: $('sidebar'), sidebarToggle: $('sidebarToggle'), sidebarToggleLabel: $('sidebarToggleLabel'),
+  continentList: $('continentList'), reset: $('resetFilterBtn'), overall: $('overallProgress'), overallMeter: $('overallMeter'),
+  streak: $('streak'), badges: $('streakBadges'), hint: $('streakHint'), best: $('personalBest'),
+  loading: $('loadingBanner'), game: $('gameArea'), done: $('doneBanner'),
+  card: $('runwayCard'), eyebrow: $('cardEyebrow'), cardName: $('cardName'), cardSub: $('cardSub'), img: $('runwayImg'),
+  timerRow: $('timerRow'), timerFill: $('timerFill'), timerSecs: $('timerSecs'),
+  form: $('guessForm'), field: $('guessField'), input: $('guessInput'), ac: $('autocompleteList'), nextLabel: $('nextBtnLabel'),
+  playCard: document.querySelector('.play-card'), feedback: $('feedback'),
+  lbSelect: $('lbContinentSelect'), lbList: $('lbList'), lbYou: $('lbYou'), lbTotal: $('lbTotal'),
+  pOverlay: $('profileModalOverlay'), pClose: $('profileModalClose'), pAvatar: $('profileAvatar'), pName: $('profileName'), pEmail: $('profileEmail'),
+  pFound: $('profileFound'), pFoundOf: $('profileFoundOf'), pLongest: $('profileLongest'), pRank: $('profileRank'),
+  pColl: $('profileCollection'), pCollMeter: $('profileCollectionMeter'), pInput: $('profileUsernameInput'), pSave: $('profileSaveNameBtn'),
+  pMsg: $('profileSaveMsg'), pSignOut: $('profileSignOutBtn'), pDelete: $('profileDeleteBtn'),
+  dDialog: $('deleteDialog'), dInput: $('deleteInput'), dCancel: $('deleteCancel'), dConfirm: $('deleteConfirm'), dMsg: $('deleteMsg')
+};
+
+// ---- helpers
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function normalize(s) {
+  return String(s).toLowerCase().trim().replace(/þ/g, 'th').replace(/ð/g, 'd').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function initialsOf(name) {
+  const p = String(name || '').trim().split(/\s+/).filter(Boolean);
+  return p.length ? (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() : '?';
+}
+function flagImg(code) {
+  const c = String(code || '').toLowerCase();
+  if (!/^[a-z]{2}$/.test(c)) return '<span class="flag" aria-hidden="true"></span>';
+  return `<img class="flag" src="/assets/flags/${c}.svg" width="20" height="14" alt="" loading="lazy">`;
+}
+function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function tierFor(n) { let t = null; for (const x of STREAK_TIERS) if (n >= x.n) t = x; return t; }
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+
+// ---- streak card
+function streakHintText(n) {
+  if (n < 3) return `${3 - n} correct in a row unlocks the first badge`;
+  const next = STREAK_TIERS.find(t => t.n > n);
+  return next ? `${next.n - n} more for the ${next.name}` : 'You have the crown 👑';
+}
+function renderStreak() {
+  el.streak.textContent = streak;
+  const best = Math.max(longest, streak);
+  el.best.textContent = best;
+  el.hint.textContent = streakHintText(streak);
+  el.badges.innerHTML = STREAK_TIERS.map(t => {
+    const on = best >= t.n;
+    return `<span class="streak-badge${on ? '' : ' is-locked'}" title="${on ? 'Earned' : 'Locked'}: ${t.n} in a row"><img src="${t.icon}" width="20" height="20" alt="">${t.n}</span>`;
+  }).join('');
+}
+
+// ---- continents
+const CHECK_SVG = '<svg class="checkbox__check" viewBox="0 0 12 12" fill="none"><path d="M10 3L4.5 8.5L2 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderContinents() {
+  el.continentList.innerHTML = Object.entries(CONTINENTS).map(([code, label]) => {
+    const list = airports.filter(a => a.continent === code);
+    if (!list.length) return '';
+    const done = list.filter(a => completed.has(a.id)).length;
+    const pct = Math.round(done / list.length * 100);
+    const on = selected.has(code);
+    return `<div class="league-item${on ? ' is-selected' : ''}"><div class="league-head">
+      <div class="continent-row" data-continent="${code}" role="checkbox" aria-checked="${on}">
+        <span class="checkbox${on ? ' is-checked' : ''}" aria-hidden="true">${CHECK_SVG}</span>
+        <span class="league-row-name">${label}</span>
+        <span class="league-row-progress">${done}/${list.length}</span>
+      </div>
+      <div class="league-meter" aria-hidden="true"><div style="width:${pct}%"></div></div>
+    </div></div>`;
+  }).join('');
+  const done = airports.filter(a => completed.has(a.id)).length;
+  el.overall.textContent = `${fmt(done)} / ${fmt(airports.length)}`;
+  el.overallMeter.style.width = (airports.length ? done / airports.length * 100 : 0) + '%';
+  const open = !el.sidebar.classList.contains('is-collapsed');
+  el.sidebarToggleLabel.textContent = (open ? 'Hide continents' : 'Show continents') + (selected.size ? ` · ${selected.size}` : '');
+}
+el.continentList.addEventListener('click', (e) => {
+  const row = e.target.closest('[data-continent]');
+  if (!row) return;
+  const c = row.dataset.continent;
+  selected.has(c) ? selected.delete(c) : selected.add(c);
+  renderContinents(); applyFilterChange();
+});
+el.reset.addEventListener('click', () => { selected.clear(); renderContinents(); applyFilterChange(); });
+el.sidebarToggle.addEventListener('click', () => {
+  const collapsed = el.sidebar.classList.toggle('is-collapsed');
+  el.sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  renderContinents();
+});
+
+// ---- data
+async function loadData() {
+  try {
+    const res = await fetch('/airports.json', { cache: 'no-cache' });
+    const data = await res.json();
+    CONTINENTS = data.continents || {};
+    airports = data.airports || [];
+  } catch (e) { console.error('Failed to load airports:', e); }
+  try {
+    const { data, error } = await supabaseClient.rpc('ap_all_names');
+    if (error) throw error;
+    allNames = (data || []).map(name => ({ name, norm: normalize(name) }));
+  } catch (e) { console.error('Failed to load names:', e); }
+}
+async function loadProgress() {
+  if (!currentUser) { completed = new Set(); longest = 0; return; }
+  try {
+    const { data, error } = await supabaseClient.rpc('ap_my_progress');
+    if (error) throw error;
+    completed = new Set(data.completed || []);
+    longest = data.longest_streak || 0;
+  } catch (e) { console.error('Failed to load progress:', e); }
+}
+
+// ---- auth (shared disco.games accounts)
+function updateUserBarUI() {
+  const signedIn = !!(currentUser && !currentUser.is_anonymous);
+  el.userBar.classList.toggle('signed-in', signedIn);
+  el.cta.classList.toggle('visible', !signedIn);
+  if (signedIn) {
+    const label = currentUsername || currentUser.user_metadata?.full_name || currentUser.email || 'Player';
+    el.status.textContent = 'Signed in as';
+    el.avatar.textContent = initialsOf(label);
+    el.name.innerHTML = (currentCountryCode ? flagImg(currentCountryCode) : '') + `<span>${escapeHtml(label)}</span>`;
+  } else {
+    el.status.textContent = linkConflict
+      ? 'That Google account already has a profile. Sign in with it to continue (guest progress is not merged).'
+      : "Playing as guest — progress won't be saved";
+  }
+  renderStreak();
+}
+async function upsertProfile() {
+  if (!currentUser) { currentUsername = null; currentCountryCode = null; return; }
+  const isGuest = !!currentUser.is_anonymous;
+  const defaultName = isGuest ? 'Guest' : (currentUser.user_metadata?.full_name || currentUser.email || 'Player').slice(0, 40);
+  try {
+    const { data: existing, error } = await supabaseClient.from('profiles').select('username, country_code').eq('user_id', currentUser.id).maybeSingle();
+    if (error) throw error;
+    const needsRename = !!(existing && existing.username === 'Guest' && !isGuest);
+    currentCountryCode = existing?.country_code || null;
+    if (!currentCountryCode && !isGuest) {
+      try {
+        const geo = await (await fetch('https://ipapi.co/json/')).json();
+        currentCountryCode = /^[A-Za-z]{2}$/.test(geo.country_code || '') ? geo.country_code.toUpperCase() : null;
+      } catch (e) { /* flag is optional */ }
+    }
+    if (existing && existing.username && !needsRename) {
+      currentUsername = existing.username;
+      if (!existing.country_code && currentCountryCode) {
+        await supabaseClient.from('profiles').update({ country_code: currentCountryCode }).eq('user_id', currentUser.id);
+      }
+      return;
+    }
+    await supabaseClient.from('profiles').upsert({ user_id: currentUser.id, username: defaultName, country_code: currentCountryCode }, { onConflict: 'user_id' });
+    currentUsername = defaultName;
+  } catch (e) { console.error('Failed to save profile:', e); currentUsername = defaultName; }
+}
+el.authBtn.addEventListener('click', async () => {
+  if (currentUser && !currentUser.is_anonymous) return supabaseClient.auth.signOut();
+  if (currentUser && currentUser.is_anonymous && !linkConflict) {
+    const { error } = await supabaseClient.auth.linkIdentity({ provider: 'google' });
+    if (error) el.status.textContent = 'Could not connect Google. Try again.';
+  } else {
+    await supabaseClient.auth.signInWithOAuth({ provider: 'google' });
+  }
+});
+el.ctaBtn.addEventListener('click', () => el.authBtn.click());
+function detectLinkConflict() {
+  const raw = (location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, '');
+  const p = new URLSearchParams(raw);
+  if (/identity_already_exists/i.test(p.get('error_code') || '') || /already (linked|exists)/i.test(p.get('error_description') || '')) linkConflict = true;
+  if (p.get('error') || p.get('error_code')) history.replaceState(null, '', location.pathname);
+}
+
+// Turnstile (guest sessions)
+let tsWidget = null, tsResolve = null, captchaPrefetch = null;
+function waitForTurnstile(ms = 10000) {
+  return new Promise(r => { const t0 = Date.now(); (function c() { if (window.turnstile) return r(true); if (Date.now() - t0 > ms) return r(false); setTimeout(c, 100); })(); });
+}
+async function getCaptchaToken() {
+  if (!(await waitForTurnstile())) return null;
+  return new Promise(resolve => {
+    let done = false; const finish = (t) => { if (done) return; done = true; tsResolve = null; resolve(t || null); };
+    tsResolve = finish;
+    try {
+      if (tsWidget === null) {
+        tsWidget = window.turnstile.render('#turnstileBox', { sitekey: TURNSTILE_SITE_KEY, execution: 'execute', appearance: 'interaction-only',
+          callback: (t) => tsResolve && tsResolve(t), 'error-callback': () => tsResolve && tsResolve(null), 'timeout-callback': () => tsResolve && tsResolve(null) });
+      } else window.turnstile.reset(tsWidget);
+      window.turnstile.execute(tsWidget);
+    } catch (e) { finish(null); }
+    setTimeout(() => finish(null), 60000);
+  });
+}
+function prefetchCaptcha() { if (!currentUser && !captchaPrefetch) captchaPrefetch = { promise: getCaptchaToken(), at: Date.now() }; }
+async function takeCaptchaToken() {
+  const pre = captchaPrefetch; captchaPrefetch = null;
+  if (pre && Date.now() - pre.at < 240000) { const t = await pre.promise; if (t) return t; }
+  return getCaptchaToken();
+}
+async function ensureGuestSession() {
+  if (currentUser) return true;
+  if (guestBootstrap) return guestBootstrap;
+  guestBootstrap = (async () => {
+    isBootstrappingGuest = true;
+    try {
+      const token = await takeCaptchaToken();
+      const { data, error } = await supabaseClient.auth.signInAnonymously(token ? { options: { captchaToken: token } } : undefined);
+      if (error || !data?.user) return false;
+      currentUser = data.user;
+      await upsertProfile(); updateUserBarUI(); await loadProgress();
+      return true;
+    } catch (e) { return false; }
+    finally { isBootstrappingGuest = false; guestBootstrap = null; }
+  })();
+  return guestBootstrap;
+}
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  const u = session ? session.user : null;
+  if (isBootstrappingGuest) { currentUser = u; return; }
+  const same = !!(u && currentUser && u.id === currentUser.id);
+  currentUser = u;
+  if (same && event !== 'USER_UPDATED') return;
+  (async () => { await upsertProfile(); updateUserBarUI(); await loadProgress(); renderContinents(); applyFilterChange(); renderLeaderboard(); })();
+});
+
+// ---- rounds
+function eligible() { return airports.filter(a => !completed.has(a.id) && (selected.size === 0 || selected.has(a.continent))); }
+function buildPool() { pool = shuffle(eligible()); }
+function applyFilterChange() { clearInterval(timer); streak = 0; renderStreak(); buildPool(); startRound(); }
+
+function setFeedback(kind, title, sub) {
+  el.playCard.classList.toggle('has-feedback', !!kind);
+  if (!kind) { el.feedback.className = 'feedback'; el.feedback.innerHTML = ''; return; }
+  el.feedback.className = 'feedback ' + kind;
+  el.feedback.innerHTML = `<img class="feedback__icon" src="/assets/${kind === 'correct' ? 'check' : 'cross'}-3d.svg" width="32" height="32" alt="">` +
+    `<div class="feedback__text"><span class="feedback__title">${escapeHtml(title)}</span>${sub ? `<span class="feedback__sub">${escapeHtml(sub)}</span>` : ''}</div>`;
+}
+function setGuessState(s) {
+  el.field.classList.remove('is-correct', 'is-incorrect', 'is-locked');
+  if (s) el.field.classList.add('is-' + s);
+}
+function updateTimerUI(rem) {
+  el.timerFill.style.width = Math.max(0, Math.min(100, rem / ROUND_SECONDS * 100)) + '%';
+  el.timerSecs.textContent = Math.ceil(Math.max(0, rem)) + 's';
+  el.timerRow.classList.toggle('is-critical', rem <= 4);
+  el.timerRow.classList.toggle('is-warning', rem > 4 && rem <= 8);
+}
+function startRound() {
+  resultTimer = null;
+  if (pool.length === 0) buildPool();
+  if (pool.length === 0) { el.game.style.display = 'none'; el.done.style.display = 'block'; return; }
+  el.game.style.display = 'block'; el.done.style.display = 'none';
+  locked = false;
+  setFeedback(null); setGuessState(null);
+  el.card.classList.remove('is-revealed');
+  el.eyebrow.textContent = ''; el.cardName.textContent = ''; el.cardSub.textContent = '';
+  el.nextLabel.textContent = 'Next';
+  el.input.value = ''; el.input.placeholder = 'Airport, city or code…'; el.input.disabled = false;
+  renderSuggestions([]); el.input.focus();
+  current = pool.pop();
+  el.img.src = `/runways/${current.id}.svg`;
+  roundReady = currentUser
+    ? supabaseClient.rpc('ap_start_round', { p_airport_id: current.id }).then(({ error }) => { if (error) console.error(error); })
+    : Promise.resolve();
+  updateTimerUI(ROUND_SECONDS);
+  clearInterval(timer);
+  const t0 = Date.now();
+  timer = setInterval(() => {
+    const el2 = (Date.now() - t0) / 1000;
+    updateTimerUI(ROUND_SECONDS - el2);
+    if (el2 >= ROUND_SECONDS) { clearInterval(timer); if (!locked) endRound({ status: 'timeout' }); }
+  }, 60);
+}
+function endRound(r) {
+  clearInterval(timer); locked = true; el.input.disabled = true; renderSuggestions([]); setGuessState('locked');
+  let delay = 700;
+  if (r.status === 'correct') {
+    streak = typeof r.streak === 'number' ? r.streak : streak + 1;
+    if (typeof r.longest_streak === 'number') longest = Math.max(longest, r.longest_streak);
+    renderStreak();
+    setFeedback('correct', `Correct — ${r.display_name}`, `+1 · ${streak} in a row` + (streak < 10 ? ' · ' + streakHintText(streak) : ''));
+    setGuessState('correct');
+    el.eyebrow.textContent = 'Correct — it was';
+    el.cardName.textContent = r.display_name;
+    el.cardSub.textContent = [r.city, r.country].filter(Boolean).join(', ');
+    el.card.classList.add('is-revealed');
+    completed.add(current.id); renderContinents(); renderLeaderboard();
+    delay = 1400;
+  } else if (r.status === 'already_completed') {
+    completed.add(current.id); renderContinents();
+  } else if (r.status === 'wrong' || r.status === 'timeout') {
+    streak = 0; renderStreak();
+    if (r.status === 'timeout' && !el.input.value.trim()) el.input.placeholder = "Time's up";
+    setGuessState('incorrect');
+    pool.unshift(current);
+  } else {
+    streak = 0; renderStreak();
+    setFeedback('wrong', r.status === 'rate_limited' ? 'Too many wrong guesses — wait a moment.'
+      : r.status === 'guest_failed' ? "Couldn't start a guest session" : 'Something went wrong — try again.',
+      r.status === 'guest_failed' ? 'Try again in a moment or sign in with Google.' : '');
+    pool.unshift(current);
+    delay = r.status === 'rate_limited' ? 3000 : 1200;
+  }
+  el.nextLabel.textContent = 'Next airport';
+  resultTimer = setTimeout(() => { resultTimer = null; startRound(); }, delay);
+}
+function skipRound() { clearInterval(timer); locked = true; streak = 0; renderStreak(); pool.unshift(current); startRound(); }
+
+el.form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (locked && resultTimer) { clearTimeout(resultTimer); resultTimer = null; startRound(); return; }
+  if (locked) return;
+  const text = el.input.value;
+  if (!text.trim()) { skipRound(); return; }
+  locked = true; el.input.disabled = true; setGuessState('locked'); clearInterval(timer); renderSuggestions([]);
+  const a = current;
+  if (!currentUser) {
+    if (!(await ensureGuestSession())) { endRound({ status: 'guest_failed' }); return; }
+    await supabaseClient.rpc('ap_start_round', { p_airport_id: a.id });
+  } else await roundReady;
+  let result;
+  try {
+    const { data, error } = await supabaseClient.rpc('ap_submit_guess', { p_airport_id: a.id, p_guess: text });
+    result = error || !data ? { status: 'error' } : data;
+  } catch (err) { result = { status: 'error' }; }
+  endRound(result);
+});
+
+// ---- autocomplete (every typed word must start a word in the name)
+const ARROW_ICON = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.16667 10H15.8333" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 4.16667L15.8333 10L10 15.8333" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function getSuggestions(q) {
+  q = normalize(q); if (!q) return [];
+  const qt = q.split(/[\s\-()]+/).filter(Boolean);
+  return allNames.filter(it => {
+    const nt = it.norm.split(/[\s\-()]+/);
+    return it.norm.startsWith(q) || qt.every(t => nt.some(w => w.startsWith(t)));
+  }).map(it => it.name).slice(0, 50);
+}
+function renderSuggestions(list) {
+  activeSuggestionIndex = -1;
+  if (!list.length) { el.ac.innerHTML = ''; el.ac.classList.remove('open'); return; }
+  el.ac.innerHTML = list.map(n => `<div class="autocomplete-item"><span class="autocomplete-item__name">${escapeHtml(n)}</span>${ARROW_ICON}</div>`).join('');
+  el.ac.classList.add('open');
+}
+const nameOf = (item) => item.querySelector('.autocomplete-item__name').textContent;
+el.input.addEventListener('input', () => { renderSuggestions(getSuggestions(el.input.value)); if (!currentUser && el.input.value.trim()) prefetchCaptcha(); });
+el.ac.addEventListener('mousedown', (e) => { e.preventDefault(); const it = e.target.closest('.autocomplete-item'); if (!it) return; el.input.value = nameOf(it); renderSuggestions([]); el.input.focus(); });
+el.input.addEventListener('keydown', (e) => {
+  const items = el.ac.querySelectorAll('.autocomplete-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeSuggestionIndex = e.key === 'ArrowDown' ? Math.min(activeSuggestionIndex + 1, items.length - 1) : Math.max(activeSuggestionIndex - 1, 0);
+    items.forEach((it, i) => it.classList.toggle('highlighted', i === activeSuggestionIndex));
+    items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Escape') renderSuggestions([]);
+  else if (e.key === 'Enter' && activeSuggestionIndex >= 0) { e.preventDefault(); el.input.value = nameOf(items[activeSuggestionIndex]); renderSuggestions([]); }
+});
+el.input.addEventListener('blur', () => setTimeout(() => renderSuggestions([]), 150));
+
+// Keyboard anywhere: Enter = guess / next, letters go into the box
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target === el.input) return;
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+  if (el.pOverlay.classList.contains('open') || el.dDialog.classList.contains('open') || el.game.style.display === 'none') return;
+  if (e.key === 'Enter') { if (tag === 'BUTTON' || tag === 'A') return; e.preventDefault(); el.form.requestSubmit(); return; }
+  const printable = e.key.length === 1;
+  if (!printable && e.key !== 'Backspace') return;
+  if (e.key === ' ' && (tag === 'BUTTON' || tag === 'LABEL')) return;
+  if (locked && resultTimer) { clearTimeout(resultTimer); resultTimer = null; startRound(); }
+  if (locked || el.input.disabled) return;
+  e.preventDefault(); el.input.focus();
+  el.input.value = printable ? el.input.value + e.key : el.input.value.slice(0, -1);
+  el.input.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+// ---- leaderboard
+function populateLbSelect() {
+  el.lbSelect.innerHTML = '<option value="">Worldwide</option>' + Object.entries(CONTINENTS).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+}
+function lbRow(e, pinned) {
+  const isMe = !!(currentUser && e.user_id === currentUser.id);
+  const rank = pinned ? `<span class="lb-rank lb-rank--you">${e.pos}</span>`
+    : MEDALS[e.pos] ? `<span class="lb-rank lb-rank--medal"><img src="${MEDALS[e.pos]}" width="28" height="28" alt=""><span>${e.pos}</span></span>`
+    : `<span class="lb-rank">${e.pos}</span>`;
+  const t = tierFor(e.longest_streak);
+  return `<div class="lb-row${isMe ? ' lb-you' : ''}">${rank}${flagImg(e.country_code)}
+    <span class="lb-name"><span class="lb-name-link">${pinned ? 'You · ' : ''}${escapeHtml(e.username || 'Player')}</span>${t ? `<img class="lb-badge" src="${t.icon}" width="16" height="16" alt="">` : ''}</span>
+    <span class="lb-score">${fmt(e.score)}</span></div>`;
+}
+let lastMe = null;
+async function renderLeaderboard() {
+  try {
+    const { data, error } = await supabaseClient.rpc('ap_get_leaderboard', { p_continent: el.lbSelect.value || null, p_limit: 8 });
+    if (error) throw error;
+    const entries = data.entries || [];
+    lastMe = data.me || null;
+    el.lbList.innerHTML = entries.length ? entries.map(e => lbRow(e)).join('') : '<div class="lb-total">No one on the board yet — be the first!</div>';
+    el.lbYou.innerHTML = lastMe && !entries.some(e => e.user_id === lastMe.user_id) ? '<div class="lb-divider">···</div>' + lbRow(lastMe, true) : '';
+    el.lbTotal.textContent = data.total ? `Score = airports found, out of ${fmt(data.total)}` : '';
+  } catch (e) { console.error('Leaderboard failed:', e); }
+}
+el.lbSelect.addEventListener('change', renderLeaderboard);
+
+// ---- profile
+async function openProfile() {
+  if (!currentUser || currentUser.is_anonymous) return;
+  const label = currentUsername || 'Player';
+  el.pAvatar.textContent = initialsOf(label);
+  el.pName.innerHTML = (currentCountryCode ? flagImg(currentCountryCode) : '') + `<span>${escapeHtml(label)}</span>`;
+  const since = currentUser.created_at ? new Date(currentUser.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
+  el.pEmail.textContent = 'Signed in with Google' + (since ? ` · playing since ${since}` : '');
+  const found = airports.filter(a => completed.has(a.id)).length;
+  el.pFound.textContent = fmt(found); el.pFoundOf.textContent = `of ${fmt(airports.length)}`;
+  el.pLongest.textContent = longest;
+  const pct = airports.length ? found / airports.length * 100 : 0;
+  el.pColl.textContent = pct.toFixed(1) + '%'; el.pCollMeter.style.width = pct + '%';
+  el.pInput.value = label; el.pMsg.textContent = '';
+  el.pRank.textContent = '…';
+  el.pOverlay.classList.add('open');
+  const { data } = await supabaseClient.rpc('ap_get_leaderboard', { p_continent: null, p_limit: 1 });
+  el.pRank.textContent = data && data.me ? '#' + data.me.pos : '—';
+}
+function closeProfile() { el.pOverlay.classList.remove('open'); }
+el.viewProfileBtn.addEventListener('click', openProfile);
+el.pClose.addEventListener('click', closeProfile);
+el.pOverlay.addEventListener('click', (e) => { if (e.target === el.pOverlay) closeProfile(); });
+el.pSave.addEventListener('click', async () => {
+  const n = el.pInput.value.trim().slice(0, 40); if (!n) return;
+  el.pMsg.textContent = 'Saving…';
+  const { error } = await supabaseClient.from('profiles').update({ username: n }).eq('user_id', currentUser.id);
+  if (error) { el.pMsg.textContent = 'Could not save — try again.'; return; }
+  currentUsername = n; updateUserBarUI(); renderLeaderboard();
+  el.pName.innerHTML = (currentCountryCode ? flagImg(currentCountryCode) : '') + `<span>${escapeHtml(n)}</span>`;
+  el.pAvatar.textContent = initialsOf(n); el.pMsg.textContent = 'Saved!';
+});
+el.pSignOut.addEventListener('click', async () => { closeProfile(); await supabaseClient.auth.signOut(); });
+function closeDelete() { el.dDialog.classList.remove('open'); el.dInput.value = ''; el.dConfirm.disabled = true; el.dMsg.textContent = ''; }
+el.pDelete.addEventListener('click', () => { closeDelete(); el.dDialog.classList.add('open'); el.dInput.focus(); });
+el.dCancel.addEventListener('click', closeDelete);
+el.dInput.addEventListener('input', () => { el.dConfirm.disabled = el.dInput.value.trim() !== 'DELETE'; });
+el.dConfirm.addEventListener('click', async () => {
+  el.dConfirm.disabled = true; el.dMsg.textContent = 'Deleting…';
+  const { error } = await supabaseClient.rpc('delete_my_account');
+  if (error) { el.dMsg.textContent = 'Could not delete the account. Try again.'; el.dConfirm.disabled = false; return; }
+  closeDelete(); closeProfile();
+  try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (el.dDialog.classList.contains('open')) closeDelete(); else if (el.pOverlay.classList.contains('open')) closeProfile();
+});
+
+// ---- start
+(async function init() {
+  detectLinkConflict();
+  await loadData();
+  el.loading.style.display = 'none';
+  populateLbSelect(); renderContinents(); renderStreak();
+  renderLeaderboard();
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  currentUser = session ? session.user : null;
+  await upsertProfile(); updateUserBarUI(); await loadProgress();
+  renderContinents(); buildPool(); startRound();
+})();
+</script>
+</body>
+</html>
