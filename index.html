@@ -818,6 +818,14 @@
       <button type="button" class="link-btn reset-btn" id="resetFilterBtn">Reset</button>
     </div>
     <p class="card-sub">Let's focus on airports in…</p>
+    <label class="easy-box">
+      <img class="easy-box__icon" src="/assets/bolt-3d.svg" width="24" height="24" alt="">
+      <span class="easy-box__text"><strong>Multiple runways only</strong><span>Hide airports with a single runway</span></span>
+      <span class="easy-mode-toggle">
+        <input type="checkbox" id="multiOnlyToggle" aria-label="Multiple runways only" />
+        <span class="easy-mode-slider"></span>
+      </span>
+    </label>
     <button type="button" class="btn btn--secondary btn--sm sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="leagueFilterWrap"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M18.3333 2.5H1.66667L8.33334 10.3833V15.8333L11.6667 17.5V10.3833L18.3333 2.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="sidebarToggleLabel">Show continents</span></button>
     <div class="league-filter-wrap" id="leagueFilterWrap">
       <div class="league-list" id="continentList"></div>
@@ -999,6 +1007,9 @@ let airports = [];          // [{id, continent}] – no names in the browser
 let allNames = [];          // [{name, norm}] for autocomplete
 let completed = new Set();
 let selected = new Set();   // continent codes; empty = all
+let multiOnly = false;      // hide single-runway airports
+try { multiOnly = localStorage.getItem('ap_multi_only') === '1'; } catch (e) {}
+const inPlay = (a) => !multiOnly || (a.runways || 1) > 1;
 let pool = [], current = null, timer = null, resultTimer = null;
 let streak = 0, longest = 0, locked = false, roundReady = Promise.resolve();
 let currentUser = null, currentUsername = null, currentCountryCode = null;
@@ -1009,7 +1020,7 @@ const el = {
   userBar: $('userBar'), status: $('userStatusText'), avatar: $('userAvatar'), name: $('userName'),
   authBtn: $('authBtn'), viewProfileBtn: $('viewProfileBtn'), cta: $('ctaCard'), ctaBtn: $('ctaSignInBtn'),
   sidebar: $('sidebar'), sidebarToggle: $('sidebarToggle'), sidebarToggleLabel: $('sidebarToggleLabel'),
-  continentList: $('continentList'), reset: $('resetFilterBtn'), overall: $('overallProgress'), overallMeter: $('overallMeter'),
+  continentList: $('continentList'), multiToggle: $('multiOnlyToggle'), reset: $('resetFilterBtn'), overall: $('overallProgress'), overallMeter: $('overallMeter'),
   streak: $('streak'), badges: $('streakBadges'), hint: $('streakHint'), best: $('personalBest'),
   loading: $('loadingBanner'), game: $('gameArea'), done: $('doneBanner'),
   card: $('runwayCard'), eyebrow: $('cardEyebrow'), cardName: $('cardName'), cardSub: $('cardSub'), img: $('runwayImg'),
@@ -1065,7 +1076,7 @@ function renderStreak() {
 const CHECK_SVG = '<svg class="checkbox__check" viewBox="0 0 12 12" fill="none"><path d="M10 3L4.5 8.5L2 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderContinents() {
   el.continentList.innerHTML = Object.entries(CONTINENTS).map(([code, label]) => {
-    const list = airports.filter(a => a.continent === code);
+    const list = airports.filter(a => a.continent === code && inPlay(a));
     if (!list.length) return '';
     const done = list.filter(a => completed.has(a.id)).length;
     const pct = Math.round(done / list.length * 100);
@@ -1079,9 +1090,10 @@ function renderContinents() {
       <div class="league-meter" aria-hidden="true"><div style="width:${pct}%"></div></div>
     </div></div>`;
   }).join('');
-  const done = airports.filter(a => completed.has(a.id)).length;
-  el.overall.textContent = `${fmt(done)} / ${fmt(airports.length)}`;
-  el.overallMeter.style.width = (airports.length ? done / airports.length * 100 : 0) + '%';
+  const playable = airports.filter(inPlay);
+  const done = playable.filter(a => completed.has(a.id)).length;
+  el.overall.textContent = `${fmt(done)} / ${fmt(playable.length)}`;
+  el.overallMeter.style.width = (playable.length ? done / playable.length * 100 : 0) + '%';
   const open = !el.sidebar.classList.contains('is-collapsed');
   el.sidebarToggleLabel.textContent = (open ? 'Hide continents' : 'Show continents') + (selected.size ? ` · ${selected.size}` : '');
 }
@@ -1090,6 +1102,12 @@ el.continentList.addEventListener('click', (e) => {
   if (!row) return;
   const c = row.dataset.continent;
   selected.has(c) ? selected.delete(c) : selected.add(c);
+  renderContinents(); applyFilterChange();
+});
+el.multiToggle.checked = multiOnly;
+el.multiToggle.addEventListener('change', () => {
+  multiOnly = el.multiToggle.checked;
+  try { localStorage.setItem('ap_multi_only', multiOnly ? '1' : '0'); } catch (e) {}
   renderContinents(); applyFilterChange();
 });
 el.reset.addEventListener('click', () => { selected.clear(); renderContinents(); applyFilterChange(); });
@@ -1236,7 +1254,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 // ---- rounds
-function eligible() { return airports.filter(a => !completed.has(a.id) && (selected.size === 0 || selected.has(a.continent))); }
+function eligible() { return airports.filter(a => inPlay(a) && !completed.has(a.id) && (selected.size === 0 || selected.has(a.continent))); }
 function buildPool() { pool = shuffle(eligible()); }
 function applyFilterChange() { clearInterval(timer); streak = 0; renderStreak(); buildPool(); startRound(); }
 
