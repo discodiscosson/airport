@@ -1169,10 +1169,10 @@ async function upsertProfile() {
 el.authBtn.addEventListener('click', async () => {
   if (currentUser && !currentUser.is_anonymous) return supabaseClient.auth.signOut();
   if (currentUser && currentUser.is_anonymous && !linkConflict) {
-    const { error } = await supabaseClient.auth.linkIdentity({ provider: 'google' });
+    const { error } = await supabaseClient.auth.linkIdentity({ provider: 'google', options: { redirectTo: window.location.origin } });
     if (error) el.status.textContent = 'Could not connect Google. Try again.';
   } else {
-    await supabaseClient.auth.signInWithOAuth({ provider: 'google' });
+    await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
   }
 });
 el.ctaBtn.addEventListener('click', () => el.authBtn.click());
