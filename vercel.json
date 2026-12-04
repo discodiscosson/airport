@@ -1,0 +1,26 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "airports.disco.games"
+        }
+      ],
+      "destination": "https://www.disco.games/play/guess-the-airport",
+      "statusCode": 307
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "airports.disco.games"
+        }
+      ],
+      "destination": "https://www.disco.games/play/guess-the-airport",
+      "statusCode": 307
+    }
+  ]
+}
