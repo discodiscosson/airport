@@ -8,8 +8,8 @@
           "value": "airports.disco.games"
         }
       ],
-      "destination": "https://www.disco.games/play/guess-the-airport",
-      "statusCode": 307
+      "destination": "https://www.disco.games/airports",
+      "permanent": true
     },
     {
       "source": "/index.html",
@@ -19,8 +19,8 @@
           "value": "airports.disco.games"
         }
       ],
-      "destination": "https://www.disco.games/play/guess-the-airport",
-      "statusCode": 307
+      "destination": "https://www.disco.games/airports",
+      "permanent": true
     }
   ]
 }
